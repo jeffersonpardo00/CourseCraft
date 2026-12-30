@@ -48,7 +48,11 @@ public class LessonService : ILessonService
                 };
             
             var DBResult = await _dataBaseService.SaveLessonsPlan(mockLessons);
-            Console.WriteLine(DBResult);
+
+            if (!DBResult.IsSuccess)
+            {
+                return Result<LessonResponse[]>.Internal("Unable to save the generated lesson plan.");
+            }
 
             return Result<LessonResponse[]>.Success(mockLessons);
         }

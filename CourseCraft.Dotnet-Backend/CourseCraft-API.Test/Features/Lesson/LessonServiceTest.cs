@@ -2,7 +2,7 @@ namespace CourseCraft_API.Test;
 
 public class LessonServiceTest
 {
-    private readonly LessonService lessonService = new();
+    private readonly LessonService lessonService = new(new DataBaseServiceMock());
 
     [Fact]
     public async Task LessonsPlanIsRetrieved_WhenChatSuccessfullyReplies()
@@ -50,6 +50,14 @@ public class LessonServiceTest
         public Task<Result<string>> GenerateLessonsPlan(StudentAIRequest student)
         {
             return Task.FromResult(Result<string>.Success(response));
+        }
+    }
+
+    private sealed class DataBaseServiceMock : IDataBaseService
+    {
+        public Task<DBResult<string>> SaveLessonsPlan(LessonResponse[] lessonResponses)
+        {
+            return Task.FromResult(DBResult<string>.Success("saved"));
         }
     }
 }
