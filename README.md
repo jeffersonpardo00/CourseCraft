@@ -5,6 +5,21 @@ But they don’t know:  what to teach, in what order, at what difficulty, or how
 *CourseCraft* is the solution.
 An AI-assisted curriculum guidance for non-professional educators.
 
+# Session 11
+
+## Completed
+- A Mysql local database was created
+- The data base was connected using entity framework
+
+## Problems
+- I don't know what is the better approach to change the AI provider and database
+- New test and modification of existing test are needed are needed.
+
+## Next session
+- Complete tests for lessons feature []
+- Create a repository pattern to incorporate databases []
+- Create a pattern so it is easy to change the AI provider []
+
 # Session 10
 
 ## Completed
@@ -19,7 +34,7 @@ An AI-assisted curriculum guidance for non-professional educators.
 - Complete tests for lessons feature []
 - Create a repository pattern to incorporate databases []
 - Create a pattern so it is easy to change the AI provider []
-- Connect a local database []
+- Connect a local database [*]
 
 # Session 9
 
