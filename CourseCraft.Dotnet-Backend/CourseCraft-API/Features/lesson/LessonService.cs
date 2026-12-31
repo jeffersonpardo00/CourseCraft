@@ -33,17 +33,15 @@ public class LessonService : ILessonService
         {
             var mockLessons = new[]
                 {
-                    new LessonResponse(
+                    new NewLesson(
                         1,
                         "Class 1",
                         "Math",
-                        new DateTime(2023, 1, 1),
                         new LessonContent
                         {
                             Explanation = Explanation,
                             Strategies = Strategies
-                        },
-                        0
+                        }
                     )
                 };
             
@@ -54,7 +52,24 @@ public class LessonService : ILessonService
                 return Result<LessonResponse[]>.Internal("Unable to save the generated lesson plan.");
             }
 
-            return Result<LessonResponse[]>.Success(mockLessons);
+             var mockResult = new[]
+                {
+                    new LessonResponse(
+                        1,
+                        1,
+                        "Class 1",
+                        "Math",
+                        new DateTime(2023, 1, 1),
+                        new LessonContent
+                        {
+                            Explanation = "Explanation example",
+                            Strategies = "Explanation example"
+                        },
+                        0
+                    )
+                };
+
+            return Result<LessonResponse[]>.Success(mockResult);
         }
         else if (result.Error != null)
         {
@@ -72,6 +87,7 @@ public class LessonService : ILessonService
             var mockLessons = new[]
                 {
                     new LessonResponse(
+                        1,
                         1,
                         "Class 1",
                         "Math",

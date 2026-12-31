@@ -10,11 +10,11 @@ public class DataBaseService : IDataBaseService
         _dataProvider = dataProvider;
     }
 
-    public async Task<DBResult<string>> SaveLessonsPlan(LessonResponse[] lessonResponses)
+    public async Task<DBResult<string>> SaveLessonsPlan(NewLesson[] NewLessons)
     {
         try
         {
-            var result = await _dataProvider.SaveLessonsPlan(lessonResponses);
+            var result = await _dataProvider.SaveLessonsPlan(NewLessons);
             return DBResult<string>.Success(result);
         }
         catch (DbUpdateException ex)

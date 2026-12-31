@@ -82,13 +82,28 @@ CREATE TABLE IF NOT EXISTS Subject (
 
 
 -- =========================================
+-- 4. STATUS
+-- =========================================
+
+CREATE TABLE IF NOT EXISTS LessonStatus (
+    LessonStatusId INT NOT NULL AUTO_INCREMENT,
+    Name VARCHAR(100) NOT NULL,
+    Description TEXT NOT NULL,
+
+    PRIMARY KEY (LessonStatusId),
+    UNIQUE (Name)
+) ENGINE = InnoDB;
+
+-- =========================================
 -- 5. LESSON
 -- =========================================
 
 CREATE TABLE IF NOT EXISTS Lesson (
     LessonId INT NOT NULL AUTO_INCREMENT,
+    orderIndex INT NOT NULL,
     SubjectId INT NOT NULL,
     Title VARCHAR(255) NOT NULL,
+    LessonStatusId INT DEFAULT 0 NOT NULL,
     CreatedAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     LastAdjustment TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 
@@ -97,7 +112,13 @@ CREATE TABLE IF NOT EXISTS Lesson (
     CONSTRAINT fk_Lesson_Subject
         FOREIGN KEY (SubjectId)
         REFERENCES Subject(SubjectId)
+        ON DELETE CASCADE,
+        
+	CONSTRAINT fk_Lesson_status
+        FOREIGN KEY (LessonStatusId)
+        REFERENCES LessonStatus(LessonStatusId)
         ON DELETE CASCADE
+    
 ) ENGINE = InnoDB;
 
 -- =========================================
@@ -193,9 +214,18 @@ VALUES
     ('ja', 'Japanese'),
     ('fr', 'French');
 
+-- =========================================
+-- 11. INSERT DEFAULT LESSON STATUS
+-- =========================================
+
+INSERT IGNORE INTO LessonStatus (Name, Description)
+VALUES
+    ('Created', 'Default stauts'),
+    ('Adjusted', 'Lesson has been modified'),
+    ('Completed', 'The lesson has been delivered and feedback has been provided.');
 
 -- =========================================
--- 11. INSERT DEFAULT CONTENT TYPES
+-- 12. INSERT DEFAULT CONTENT TYPES
 -- =========================================
 
 INSERT IGNORE INTO ContentType (Title)
@@ -205,7 +235,7 @@ VALUES
 
 
 -- =========================================
--- 12. INSERT DEFAULT SUBJECT
+-- 13. INSERT DEFAULT SUBJECT
 -- =========================================
 
 INSERT INTO Subject (Name)
@@ -215,13 +245,13 @@ values ('maths');
 -- See example below.
 
 -- =========================================
--- 13. INSERT DEFAULT LEARNING LEVEL
+-- 14. INSERT DEFAULT LEARNING LEVEL
 -- =========================================
  INSERT INTO LearningLevel (Name, Description)
  VALUES ( '1', 'PRIMARY - FIRST');
 
 -- =========================================
--- 14. VERIFY TABLES AND REFERENCE DATA
+-- 15. VERIFY TABLES AND REFERENCE DATA
 -- =========================================
 
 SHOW TABLES;
