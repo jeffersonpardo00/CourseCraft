@@ -66,7 +66,7 @@ public class DataBaseServiceTest
 
 public class MockDataProvider : IDataProvider
 {
-    public Task<string> SaveLessonsPlan(LessonResponse[] lessonResponses)
+    public Task<string> SaveLessonsPlan(NewLesson[] newLessons)
     {
         throw new NotImplementedException();
     }

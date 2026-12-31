@@ -42,15 +42,25 @@ public class SubjectEntity
     public ICollection<LessonEntity> Lessons { get; set; } = [];
 }
 
+public class LessonStatusEntity
+{
+    public int LessonStatusId { get; set; }
+    public required string Name { get; set; }
+    public required string Description { get; set; }
+    public ICollection<LessonEntity> Lessons { get; set; } = [];
+}
+
 public class LessonEntity
 {
     public int LessonId { get; set; }
-    public int orderIndex { get; set; }
+    public int OrderIndex { get; set; }
     public int SubjectId { get; set; }
+    public int LessonStatusId { get; set; }
     public required string Title { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime LastAdjustment { get; set; }
     public SubjectEntity Subject { get; set; } = null!;
+    public LessonStatusEntity LessonStatus { get; set; } = null!;
     public ICollection<LessonContentEntity> LessonContents { get; set; } = [];
 }
 

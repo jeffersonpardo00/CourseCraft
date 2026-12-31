@@ -11,6 +11,7 @@ public class CourseCraftDbContext : DbContext
     public DbSet<LearningLevelEntity> LearningLevels => Set<LearningLevelEntity>();
     public DbSet<StudentEntity> Students => Set<StudentEntity>();
     public DbSet<SubjectEntity> Subjects => Set<SubjectEntity>();
+    public DbSet<LessonStatusEntity> LessonStatuses => Set<LessonStatusEntity>();
     public DbSet<LessonEntity> Lessons => Set<LessonEntity>();
     public DbSet<ContentTypeEntity> ContentTypes => Set<ContentTypeEntity>();
     public DbSet<LessonContentEntity> LessonContents => Set<LessonContentEntity>();
@@ -72,10 +73,20 @@ public class CourseCraftDbContext : DbContext
             entity.Property(x => x.LastAdjustment).HasColumnType("TIMESTAMP").HasDefaultValueSql("CURRENT_TIMESTAMP").ValueGeneratedOnAdd();
         });
 
+        modelBuilder.Entity<LessonStatusEntity>(entity =>
+        {
+            entity.ToTable("LessonStatus");
+            entity.HasKey(x => x.LessonStatusId);
+            entity.Property(x => x.Name).HasMaxLength(100).IsRequired();
+            entity.Property(x => x.Description).HasColumnType("TEXT").IsRequired();
+            entity.HasIndex(x => x.Name).IsUnique();
+        });
+
         modelBuilder.Entity<LessonEntity>(entity =>
         {
             entity.ToTable("Lesson");
             entity.HasKey(x => x.LessonId);
+            entity.Property(x => x.OrderIndex).HasColumnName("orderIndex").IsRequired();
             entity.Property(x => x.Title).HasMaxLength(255).IsRequired();
             entity.Property(x => x.CreatedAt).HasColumnType("TIMESTAMP").HasDefaultValueSql("CURRENT_TIMESTAMP").ValueGeneratedOnAdd();
             entity.Property(x => x.LastAdjustment).HasColumnType("TIMESTAMP").HasDefaultValueSql("CURRENT_TIMESTAMP").ValueGeneratedOnAdd();
@@ -83,6 +94,11 @@ public class CourseCraftDbContext : DbContext
             entity.HasOne(x => x.Subject)
                 .WithMany(x => x.Lessons)
                 .HasForeignKey(x => x.SubjectId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(x => x.LessonStatus)
+                .WithMany(x => x.Lessons)
+                .HasForeignKey(x => x.LessonStatusId)
                 .OnDelete(DeleteBehavior.Cascade);
         });
 

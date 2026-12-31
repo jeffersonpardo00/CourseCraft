@@ -55,7 +55,7 @@ public class LessonServiceTest
 
     private sealed class DataBaseServiceMock : IDataBaseService
     {
-        public Task<DBResult<string>> SaveLessonsPlan(LessonResponse[] lessonResponses)
+        public Task<DBResult<string>> SaveLessonsPlan(NewLesson[] newLessons)
         {
             return Task.FromResult(DBResult<string>.Success("saved"));
         }

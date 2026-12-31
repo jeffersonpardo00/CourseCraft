@@ -24,6 +24,18 @@ public class MySQLDataBase : IDataProvider
                 _dbContext.Subjects.Add(subject);
             }
 
+            var lessonStatus = await _dbContext.LessonStatuses
+                .SingleOrDefaultAsync(x => x.Name == "Created");
+            if (lessonStatus is null)
+            {
+                lessonStatus = new LessonStatusEntity
+                {
+                    Name = "Created",
+                    Description = "Default status"
+                };
+                _dbContext.LessonStatuses.Add(lessonStatus);
+            }
+
             var explanationType = await _dbContext.ContentTypes
                 .SingleOrDefaultAsync(x => x.Title == "Explanation");
             if (explanationType is null)
@@ -44,7 +56,9 @@ public class MySQLDataBase : IDataProvider
             
                 lesson = new LessonEntity
                 {
+                    OrderIndex = newLesson.OrderIndex,
                     Subject = subject,
+                    LessonStatus = lessonStatus,
                     Title = newLesson.Title
                 };
                 _dbContext.Lessons.Add(lesson);

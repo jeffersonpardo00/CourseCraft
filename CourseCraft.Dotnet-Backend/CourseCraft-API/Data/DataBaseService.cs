@@ -19,8 +19,10 @@ public class DataBaseService : IDataBaseService
         }
         catch (DbUpdateException ex)
         {
-            var err = $"Database update error: {ex.Message}";
+            var innerMessage = ex.InnerException?.Message ?? ex.Message;
+            var err = $"Database update error: {innerMessage}";
             Console.WriteLine(err);
+            Console.WriteLine(ex.ToString());
             return DBResult<string>.DBInternalError(err);
         }
         catch (DbException ex)
