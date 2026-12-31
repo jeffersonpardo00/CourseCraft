@@ -16,12 +16,12 @@ public class StudentService(): IStudentService
                 new DateTime(2016, 1, 1),
                 2,
                 ["drawing","basketball"],
-                ["note1"]
+                ["she is still struggling with addition"]
             );
 
         return Result<StudentResponse>.Success(MockStudent);
     }
-    public async Task<Result<StudentResponse>> CreateStudentAsync( CreateStudentRequest createStudentReq)
+    public async Task<Result<StudentResponse>> CreateStudentAsync( StudentRequest createStudentReq)
     {
         await Task.Delay(500);
 

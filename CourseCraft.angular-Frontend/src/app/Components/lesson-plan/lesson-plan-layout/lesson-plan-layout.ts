@@ -1,35 +1,45 @@
 import { Component, OnInit } from '@angular/core';
+import { AsyncPipe } from '@angular/common';
 import { StudentCard } from '../student-card/student-card';
 import { LessonPlan } from '../lesson-plan/lesson-plan';
 import { Student } from '../../../Services/student/student';
-import { take } from 'rxjs';
-import { defaultstudent, StudentCardView } from '../../../Models/student';
+import { BehaviorSubject, Subject, take, tap } from 'rxjs';
+import {  defaultstudent, 
+          defaultStudentAIRequest, 
+          defaultStudentResponse, 
+          StudentAIRequest, 
+          StudentCardView, 
+          StudentResponse, 
+          StudentResponseToAIRequest} from '../../../Models/student';
 import { LessonPlanService } from '../../../Services/Lesson-plan/lesson-plan';
-import { defaultLessons, LessonI } from '../../../Models/lesson';
+import { defaultLessons, LessonGUI, LessonI } from '../../../Models/lesson';
 @Component({
   selector: 'app-lesson-plan-layout',
-  imports: [StudentCard, LessonPlan],
+  imports: [AsyncPipe, StudentCard, LessonPlan],
   templateUrl: './lesson-plan-layout.html',
   styleUrl: './lesson-plan-layout.scss',
 })
 export class LessonPlanLayout implements OnInit {
 
-  public student: StudentCardView = defaultstudent;
-  public lessons: LessonI[] = defaultLessons;
+  public studentCard: StudentCardView = defaultstudent;
+  public $lessonGUILIst: Subject<LessonGUI[]>;
+  public studentResponse: StudentResponse = defaultStudentResponse;
+  public studentAIRequest: StudentAIRequest = defaultStudentAIRequest;
+  public defaultLessons: LessonGUI[] = defaultLessons;
 
   constructor(
     private studentService: Student,
     private LessonPlanService: LessonPlanService
-  ) {}
+  ) {
+    this.$lessonGUILIst = new Subject<LessonGUI[]>();
+  }
 
   ngOnInit(): void {
     this.subGetStudentById();
     this.subGetAllLessons();
-    this.SubGetGeminiResponse();
   }
 
   private subGetAllLessons():void {
-
     this.LessonPlanService
     .getAllLessons()
      .pipe(take(1))
@@ -40,50 +50,70 @@ export class LessonPlanLayout implements OnInit {
       });
   }
 
-  private SubGetGeminiResponse():void {
+  public subCreateLessonsPlan(studentAIReq: StudentAIRequest): void {
+    if(studentAIReq != defaultStudentAIRequest)
+    {
+      this.LessonPlanService
+      .CreateLessonsPlan(studentAIReq)
+      .pipe(
+        take(1)
+      )
+        .subscribe(
+          (lessonResp: LessonI[]) => {
 
-    this.LessonPlanService
-    .testGeminiResponse("tell me about you")
-     .pipe(take(1))
-      .subscribe((resp: any) => {
-        //chage
-        console.log(resp);
-        
-      });
+          this.$lessonGUILIst.next(
+          [
+            {
+              lesson: lessonResp[0],
+              isOpen: false
+            }
+          ]);
+        });
+    }
   }
+
 
   private subGetStudentById(): void {
     this.studentService
       .getStudentById(1)
-      .pipe(take(1))
-      .subscribe((resp: any) => {
+      .pipe(
+        take(1),
+        tap((resp: StudentResponse) => {
+
+        })
+      )
+      .subscribe((resp: StudentResponse) => {
         if (!resp) {
           return;
         }
 
+        this.studentAIRequest = StudentResponseToAIRequest(resp);
+
         const fullName = [
-          resp.firstName,
-          resp.middleName,
-          resp.lastName,
-          resp.lastName2,
+          resp.FirstName,
+          resp.MiddleName,
+          resp.LastName,
+          resp.LastName2,
         ]
           .filter(Boolean)
           .join(' ');
 
-        this.student = {
-          name: fullName || this.student.name,
-          age: this.calculateAge(resp.birthDate) || this.student.age,
-          level: resp.learningLevel ?? this.student.level,
-          photoUrl: resp.photoUrl ?? this.student.photoUrl,
+        this.studentCard = {
+          name: fullName || this.studentCard.name,
+          age: this.calculateAge(resp.BirthDate) || this.studentCard.age,
+          level: resp.LearningLevel ?? this.studentCard.level,
+          photoUrl: this.studentCard.photoUrl,
         };
       });
   }
+
+  
 
     private calculateAge(birthDate: string | Date): number {
     const date = typeof birthDate === 'string' ? new Date(birthDate) : birthDate;
     const diff = Date.now() - date.getTime();
     const age = new Date(diff).getUTCFullYear() - 1970;
-    return age > 0 ? age : this.student.age;
+    return age > 0 ? age : this.studentCard.age;
   }
 
 

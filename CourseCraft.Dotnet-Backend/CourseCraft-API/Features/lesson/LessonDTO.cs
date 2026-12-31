@@ -1,9 +1,18 @@
 public record LessonResponse
 (
-    int Id,
-    string Name,
+    int LessonId,
+    int OrderIndex,
+    string Title,
     string Subject,
     DateTime LastAdjustement,
-    string Content,
+    LessonContent Content,
     int Status
+);
+
+public record NewLesson
+(
+    int OrderIndex,
+    string Title,
+    string Subject,
+    LessonContent Content
 );
